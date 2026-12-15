@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-recap
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.recapmediaagent.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-recap")
+  (:iri-base "https://itonami.cloud/ns/recap-media-agent#")
+
+  (class :recap-media-agent/MediaItem
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/sourceUrl :recap-media-agent/platform :recap-media-agent/title :recap-media-agent/durationSeconds :recap-media-agent/mediaType :recap-media-agent/isAvailable])
+    (:invariant "A media item must have a valid sourceUrl and platform before its availability can be checked.")
+    (:meaning "governs the state transitions of a media item from discovery to availability"))
+
+  (class :recap-media-agent/DownloadJob
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/status :recap-media-agent/outputPath :recap-media-agent/fileSizeBytes :recap-media-agent/startedAt :recap-media-agent/completedAt :recap-media-agent/retryCount])
+    (:invariant "A download job cannot transition to completed without first being in the running state, and retryCount must not exceed the configured maximu")
+    (:meaning "enforces valid state transitions for download jobs"))
+
+  (class :recap-media-agent/GraphNode
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/nodeName :recap-media-agent/graphName :recap-media-agent/executionCount :recap-media-agent/avgLatencyMs :recap-media-agent/lastExecutedAt :recap-media-agent/isActive])
+    (:invariant "A graph node must be active before it can accumulate execution count or latency metrics.")
+    (:meaning "tracks execution metrics and ensures graph nodes are registered before execution"))
+
+  (class :recap-media-agent/SummarisationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/summaryText :recap-media-agent/modelUsed :recap-media-agent/tokenCount :recap-media-agent/generatedAt :recap-media-agent/confidenceScore :recap-media-agent/isReviewed])
+    (:invariant "A summarisation artefact must have a confidenceScore above the configured threshold and a non-empty summaryText before it can be marked as r")
+    (:meaning "ensures summarisation artefacts meet minimum quality thresholds before review"))
+
+  (class :recap-media-agent/OperatorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/operatorId :recap-media-agent/uiType :recap-media-agent/sessionStartedAt :recap-media-agent/sessionEndedAt :recap-media-agent/isActive :recap-media-agent/capabilitiesUsed])
+    (:invariant "An operator session must have a sessionStartedAt before sessionEndedAt, and isActive must be false once sessionEndedAt is set.")
+    (:meaning "defines the temporal boundary of an operator session"))
+
+  (class :recap-media-agent/DeploymentRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:recap-media-agent/DomainGovernedArtifact])
+    (:primary-key :recap-media-agent/entityId)
+    (:required [:recap-media-agent/entityId :recap-media-agent/workerName :recap-media-agent/nanoid :recap-media-agent/compatibilityDate :recap-media-agent/deployedAt :recap-media-agent/isProduction :recap-media-agent/assetCount])
+    (:invariant "A deployment record must have a valid workerName and nanoid, and deployedAt must precede any subsequent configuration changes.")
+    (:meaning "ensures deployment records are consistent with the worker configuration"))
+
+  (relation :recap-media-agent/hasDownloadJob
+    (:from :recap-media-agent/MediaItem)
+    (:to :recap-media-agent/DownloadJob)
+    (:foreign-key :recap-media-agent/entityId))
+
+  (relation :recap-media-agent/executedByNode
+    (:from :recap-media-agent/DownloadJob)
+    (:to :recap-media-agent/GraphNode)
+    (:foreign-key :recap-media-agent/entityId))
+
+  (relation :recap-media-agent/producesArtefact
+    (:from :recap-media-agent/GraphNode)
+    (:to :recap-media-agent/SummarisationArtifact)
+    (:foreign-key :recap-media-agent/entityId))
+
+  (relation :recap-media-agent/initiatedBySession
+    (:from :recap-media-agent/OperatorSession)
+    (:to :recap-media-agent/DownloadJob)
+    (:foreign-key :recap-media-agent/entityId))
+
+  (relation :recap-media-agent/deployedToRecord
+    (:from :recap-media-agent/GraphNode)
+    (:to :recap-media-agent/DeploymentRecord)
+    (:foreign-key :recap-media-agent/entityId))
+
+  (action :recap-media-agent/initiate-download
+    (:target :recap-media-agent/DownloadJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new download job for a given media item, setting status to pending and recording the start time."))
+
+  (action :recap-media-agent/mark-job-complete
+    (:target :recap-media-agent/DownloadJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a download job from running to completed, recording the completion timestamp and output path."))
+
+  (action :recap-media-agent/generate-summary
+    (:target :recap-media-agent/SummarisationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the summarise graph node to produce a new summarisation artefact for a media item."))
+
+  (action :recap-media-agent/open-operator-session
+    (:target :recap-media-agent/OperatorSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new operator session, recording the start time and capabilities available to the operator."))
+
+  (action :recap-media-agent/register-deployment
+    (:target :recap-media-agent/DeploymentRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new deployment record for the Recap worker, capturing configuration and asset metadata."))
+
+  (action :recap-media-agent/check-media-availability
+    (:target :recap-media-agent/MediaItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates a media item's availability status and last-checked timestamp by probing the source platform."))
+
+)
