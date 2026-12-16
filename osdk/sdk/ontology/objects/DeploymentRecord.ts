@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { OperatorSession } from './OperatorSession.js';
 import type { GraphNode } from './GraphNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,37 +18,41 @@ import type {
 
 export namespace DeploymentRecord {
   export type PropertyKeys =
-    | 'assetCount'
-    | 'compatibilityDate'
+    | 'appCapabilities'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'environment'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProduction'
+    | 'isHealthy'
     | 'nanoid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerName';
+    | 'version';
 
   export interface Links {
-    readonly deployedNode: $SingleLinkAccessor<GraphNode>;
+    readonly deploymentRecord: $SingleLinkAccessor<OperatorSession>;
+    readonly deploymentRecords: GraphNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetCount'
+     *   display name: 'AppCapabilities'
      */
-    readonly assetCount: $PropType['integer'] | undefined;
+    readonly appCapabilities: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompatibilityDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compatibilityDate: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,6 +80,12 @@ export namespace DeploymentRecord {
     /**
      *   property status: active
      *
+     *   display name: 'Environment'
+     */
+    readonly environment: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -87,15 +98,27 @@ export namespace DeploymentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsProduction'
+     *   display name: 'IsHealthy'
      */
-    readonly isProduction: $PropType['boolean'] | undefined;
+    readonly isHealthy: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Nanoid'
      */
     readonly nanoid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,9 +134,9 @@ export namespace DeploymentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'WorkerName'
+     *   display name: 'Version'
      */
-    readonly workerName: $PropType['string'] | undefined;
+    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +167,7 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
     strictProps: DeploymentRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentRecord';
-    description: 'A record of a deployment to the Cloudflare Workers runtime, tracking configuration and release state.';
+    description: 'A record of a deployment event for the recap service, tracking version, environment, and health.';
     displayName: 'Deployment Record';
     icon: {
       type: 'blueprint';
@@ -153,13 +176,14 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployedNode: $ObjectMetadata.Link<GraphNode, false>;
+      deploymentRecord: $ObjectMetadata.Link<OperatorSession, false>;
+      deploymentRecords: $ObjectMetadata.Link<GraphNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +192,15 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetCount'
+       *   display name: 'AppCapabilities'
        */
-      assetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      appCapabilities: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompatibilityDate'
+       *   display name: 'CanonicalTargetId'
        */
-      compatibilityDate: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,6 +228,12 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Environment'
+       */
+      environment: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -216,15 +246,27 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProduction'
+       *   display name: 'IsHealthy'
        */
-      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Nanoid'
        */
       nanoid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,9 +282,9 @@ export interface DeploymentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkerName'
+       *   display name: 'Version'
        */
-      workerName: $PropertyDef<'string', 'nullable', 'single'>;
+      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DeploymentRecord';
     status: 'ACTIVE';

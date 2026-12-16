@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDeployment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetCount: {
-      displayName: 'AssetCount';
+    appCapabilities: {
+      displayName: 'AppCapabilities';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    compatibilityDate: {
-      displayName: 'CompatibilityDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -32,7 +32,7 @@ export namespace registerDeployment {
     deployedAt: {
       displayName: 'DeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -43,6 +43,12 @@ export namespace registerDeployment {
     };
     entityId: {
       displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    environment: {
+      displayName: 'Environment';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,8 +65,8 @@ export namespace registerDeployment {
       nullable: false;
       type: 'string';
     };
-    isProduction: {
-      displayName: 'IsProduction';
+    isHealthy: {
+      displayName: 'IsHealthy';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -68,7 +74,19 @@ export namespace registerDeployment {
     nanoid: {
       displayName: 'Nanoid';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,8 +101,8 @@ export namespace registerDeployment {
       nullable: false;
       type: 'string';
     };
-    workerName: {
-      displayName: 'WorkerName';
+    version: {
+      displayName: 'Version';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,40 +110,46 @@ export namespace registerDeployment {
   };
 
   /**
-   * Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.
+   * Registers a new deployment event with version, environment, and initial health check status.
    */
   export interface Params {
-    readonly assetCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly appCapabilities?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly compatibilityDate: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly environment: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isProduction?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly nanoid: ActionParam.PrimitiveType<'string'>;
+    readonly nanoid?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly workerName: ActionParam.PrimitiveType<'string'>;
+    readonly version: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.
+     * Registers a new deployment event with version, environment, and initial health check status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDeployment.Params,
@@ -140,30 +164,33 @@ export namespace registerDeployment {
 }
 
 /**
- * Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.
+ * Registers a new deployment event with version, environment, and initial health check status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [assetCount]
- * @param {ActionParam.PrimitiveType<"string">} compatibilityDate
+ * @param {ActionParam.PrimitiveType<"string">} [appCapabilities]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} environment
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isProduction]
- * @param {ActionParam.PrimitiveType<"string">} nanoid
+ * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
+ * @param {ActionParam.PrimitiveType<"string">} [nanoid]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workerName
+ * @param {ActionParam.PrimitiveType<"string">} version
  */
 export interface registerDeployment extends ActionDefinition<registerDeployment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDeployment';
-    description: 'Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.';
+    description: 'Registers a new deployment event with version, environment, and initial health check status.';
     displayName: 'Register Deployment';
     modifiedEntities: {
       DeploymentRecord: {

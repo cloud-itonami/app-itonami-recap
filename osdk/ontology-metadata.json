@@ -2,7 +2,7 @@
   "actionTypes": {
     "check-media-availability": {
       "apiName": "check-media-availability",
-      "description": "Updates a media item's availability status and last-checked timestamp by probing the source platform.",
+      "description": "Probes the source URL for a media item and updates the isAvailable flag and lastCheckedAt timestamp.",
       "displayName": "Check Media Availability",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,7 +35,7 @@
           },
           "description": "",
           "displayName": "DurationSeconds",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -74,6 +83,15 @@
             }
           }
         },
+        "fileSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FileSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,12 +136,12 @@
           "required": false,
           "typeClasses": []
         },
-        "mediaType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MediaType",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -133,7 +151,16 @@
           },
           "description": "",
           "displayName": "Platform",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sourceUrl": {
@@ -178,7 +205,7 @@
     },
     "generate-summary": {
       "apiName": "generate-summary",
-      "description": "Triggers the summarise graph node to produce a new summarisation artefact for a media item.",
+      "description": "Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.",
       "displayName": "Generate Summary",
       "operations": [
         {
@@ -187,13 +214,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "confidenceScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "ConfidenceScore",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -294,22 +330,40 @@
             }
           }
         },
-        "isReviewed": {
+        "isApproved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReviewed",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
-        "modelUsed": {
+        "modelVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModelUsed",
+          "displayName": "ModelVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "summaryText": {
@@ -318,15 +372,6 @@
           },
           "description": "",
           "displayName": "SummaryText",
-          "required": true,
-          "typeClasses": []
-        },
-        "tokenCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TokenCount",
           "required": true,
           "typeClasses": []
         },
@@ -354,7 +399,7 @@
     },
     "initiate-download": {
       "apiName": "initiate-download",
-      "description": "Creates a new download job for a given media item, setting status to pending and recording the start time.",
+      "description": "Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.",
       "displayName": "Initiate Download",
       "operations": [
         {
@@ -363,6 +408,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -426,15 +480,6 @@
             }
           }
         },
-        "fileSizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FileSizeBytes",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -470,6 +515,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "outputPath": {
           "dataType": {
             "type": "string"
@@ -477,6 +531,24 @@
           "description": "",
           "displayName": "OutputPath",
           "required": true,
+          "typeClasses": []
+        },
+        "progressPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ProgressPercent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "retryCount": {
@@ -530,7 +602,7 @@
     },
     "mark-job-complete": {
       "apiName": "mark-job-complete",
-      "description": "Transitions a download job from running to completed, recording the completion timestamp and output path.",
+      "description": "Marks a running download job as complete, recording the output path and completion timestamp.",
       "displayName": "Mark Job Complete",
       "operations": [
         {
@@ -539,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -602,15 +683,6 @@
             }
           }
         },
-        "fileSizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FileSizeBytes",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -646,6 +718,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "outputPath": {
           "dataType": {
             "type": "string"
@@ -653,6 +734,24 @@
           "description": "",
           "displayName": "OutputPath",
           "required": true,
+          "typeClasses": []
+        },
+        "progressPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ProgressPercent",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "retryCount": {
@@ -706,7 +805,7 @@
     },
     "open-operator-session": {
       "apiName": "open-operator-session",
-      "description": "Opens a new operator session, recording the start time and capabilities available to the operator.",
+      "description": "Opens a new authenticated operator session with a defined execution mode and expiry window.",
       "displayName": "Open Operator Session",
       "operations": [
         {
@@ -715,12 +814,12 @@
         }
       ],
       "parameters": {
-        "capabilitiesUsed": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CapabilitiesUsed",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -777,6 +876,15 @@
               }
             }
           }
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -822,6 +930,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "operatorId": {
           "dataType": {
             "type": "string"
@@ -831,30 +957,21 @@
           "required": true,
           "typeClasses": []
         },
-        "sessionEndedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SessionEndedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "sessionStartedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SessionStartedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "uiType": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "UiType",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionToken": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionToken",
           "required": true,
           "typeClasses": []
         },
@@ -882,7 +999,7 @@
     },
     "register-deployment": {
       "apiName": "register-deployment",
-      "description": "Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.",
+      "description": "Registers a new deployment event with version, environment, and initial health check status.",
       "displayName": "Register Deployment",
       "operations": [
         {
@@ -891,22 +1008,22 @@
         }
       ],
       "parameters": {
-        "assetCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AssetCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "compatibilityDate": {
+        "appCapabilities": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompatibilityDate",
-          "required": true,
+          "displayName": "AppCapabilities",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -924,7 +1041,7 @@
           },
           "description": "",
           "displayName": "DeployedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -942,6 +1059,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "environment": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Environment",
           "required": true,
           "typeClasses": []
         },
@@ -1007,12 +1133,12 @@
             }
           }
         },
-        "isProduction": {
+        "isHealthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsProduction",
+          "displayName": "IsHealthy",
           "required": false,
           "typeClasses": []
         },
@@ -1022,7 +1148,25 @@
           },
           "description": "",
           "displayName": "Nanoid",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1043,12 +1187,12 @@
           "required": true,
           "typeClasses": []
         },
-        "workerName": {
+        "version": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WorkerName",
+          "displayName": "Version",
           "required": true,
           "typeClasses": []
         }
@@ -1059,117 +1203,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-recap under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DeploymentRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1178,11 +1314,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployedNode",
+          "apiName": "deploymentRecord",
           "cardinality": "ONE",
-          "displayName": "deployedNode",
+          "displayName": "deploymentRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GraphNode.deployed-to-record.DeploymentRecord",
+          "linkTypeRid": "ri.OperatorSession.operator-session-executed-by.DeploymentRecord",
+          "objectTypeApiName": "OperatorSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "deploymentRecords",
+          "cardinality": "MANY",
+          "displayName": "deploymentRecords",
+          "linkTypeRid": "ri.DeploymentRecord.deployment-contains-graph-node.GraphNode",
           "objectTypeApiName": "GraphNode",
           "status": "ACTIVE"
         }
@@ -1191,7 +1335,7 @@
         "aliases": [],
         "apiName": "DeploymentRecord",
         "datasources": [],
-        "description": "A record of a deployment to the Cloudflare Workers runtime, tracking configuration and release state.",
+        "description": "A record of a deployment event for the recap service, tracking version, environment, and health.",
         "displayName": "Deployment Record",
         "icon": {
           "color": "#2D72D2",
@@ -1201,24 +1345,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assetCount": {
+          "appCapabilities": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AssetCount",
-            "rid": "ri.DeploymentRecord.assetCount",
+            "displayName": "AppCapabilities",
+            "rid": "ri.DeploymentRecord.appCapabilities",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compatibilityDate": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompatibilityDate",
-            "rid": "ri.DeploymentRecord.compatibilityDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeploymentRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1273,6 +1417,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "environment": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Environment",
+            "rid": "ri.DeploymentRecord.environment",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1297,12 +1453,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isProduction": {
+          "isHealthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsProduction",
-            "rid": "ri.DeploymentRecord.isProduction",
+            "displayName": "IsHealthy",
+            "rid": "ri.DeploymentRecord.isHealthy",
             "status": {
               "type": "active"
             },
@@ -1315,6 +1471,30 @@
             },
             "displayName": "Nanoid",
             "rid": "ri.DeploymentRecord.nanoid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeploymentRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeploymentRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1345,12 +1525,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workerName": {
+          "version": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WorkerName",
-            "rid": "ri.DeploymentRecord.workerName",
+            "displayName": "Version",
+            "rid": "ri.DeploymentRecord.version",
             "status": {
               "type": "active"
             },
@@ -1367,7 +1547,7 @@
     "DownloadJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1376,29 +1556,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceMediaItem",
-          "cardinality": "ONE",
-          "displayName": "sourceMediaItem",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MediaItem.has-download-job.DownloadJob",
+          "apiName": "downloadJobs",
+          "cardinality": "MANY",
+          "displayName": "downloadJobs",
+          "linkTypeRid": "ri.DownloadJob.download-job-for-media.MediaItem",
           "objectTypeApiName": "MediaItem",
           "status": "ACTIVE"
         },
         {
-          "apiName": "graphNodes",
-          "cardinality": "MANY",
-          "displayName": "graphNodes",
-          "linkTypeRid": "ri.DownloadJob.executed-by-node.GraphNode",
-          "objectTypeApiName": "GraphNode",
+          "apiName": "downloadJob",
+          "cardinality": "ONE",
+          "displayName": "downloadJob",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SummarisationArtifact.summarisation-for-download.DownloadJob",
+          "objectTypeApiName": "SummarisationArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "initiatingSession",
+          "apiName": "downloadJobRef4",
           "cardinality": "ONE",
-          "displayName": "initiatingSession",
+          "displayName": "downloadJobRef4",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OperatorSession.initiated-by-session.DownloadJob",
-          "objectTypeApiName": "OperatorSession",
+          "linkTypeRid": "ri.GraphNode.graph-node-invokes-download.DownloadJob",
+          "objectTypeApiName": "GraphNode",
           "status": "ACTIVE"
         }
       ],
@@ -1406,7 +1586,7 @@
         "aliases": [],
         "apiName": "DownloadJob",
         "datasources": [],
-        "description": "A job record tracking the lifecycle of a media download initiated via the Recap agent.",
+        "description": "A tracked download operation initiated by the LangGraph pipeline for a specific media item.",
         "displayName": "Download Job",
         "icon": {
           "color": "#2D72D2",
@@ -1416,6 +1596,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DownloadJob.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1476,18 +1668,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fileSizeBytes": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FileSizeBytes",
-            "rid": "ri.DownloadJob.fileSizeBytes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1500,12 +1680,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DownloadJob.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "outputPath": {
             "dataType": {
               "type": "string"
             },
             "displayName": "OutputPath",
             "rid": "ri.DownloadJob.outputPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "progressPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ProgressPercent",
+            "rid": "ri.DownloadJob.progressPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DownloadJob.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1582,7 +1798,7 @@
     "GraphNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1591,27 +1807,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "executingJob",
-          "cardinality": "ONE",
-          "displayName": "executingJob",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DownloadJob.executed-by-node.GraphNode",
+          "apiName": "graphNodes",
+          "cardinality": "MANY",
+          "displayName": "graphNodes",
+          "linkTypeRid": "ri.GraphNode.graph-node-invokes-download.DownloadJob",
           "objectTypeApiName": "DownloadJob",
           "status": "ACTIVE"
         },
         {
-          "apiName": "summarisationArtifacts",
-          "cardinality": "MANY",
-          "displayName": "summarisationArtifacts",
-          "linkTypeRid": "ri.GraphNode.produces-artefact.SummarisationArtifact",
-          "objectTypeApiName": "SummarisationArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "deploymentRecords",
-          "cardinality": "MANY",
-          "displayName": "deploymentRecords",
-          "linkTypeRid": "ri.GraphNode.deployed-to-record.DeploymentRecord",
+          "apiName": "graphNode",
+          "cardinality": "ONE",
+          "displayName": "graphNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DeploymentRecord.deployment-contains-graph-node.GraphNode",
           "objectTypeApiName": "DeploymentRecord",
           "status": "ACTIVE"
         }
@@ -1620,7 +1828,7 @@
         "aliases": [],
         "apiName": "GraphNode",
         "datasources": [],
-        "description": "A node in the LangGraph execution graph representing a discrete processing step (download, list, summarize, health, get-info).",
+        "description": "A node in the LangGraph execution graph representing a discrete processing step (download, list, health, summarize).",
         "displayName": "Graph Node",
         "icon": {
           "color": "#2D72D2",
@@ -1630,12 +1838,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "avgLatencyMs": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AvgLatencyMs",
-            "rid": "ri.GraphNode.avgLatencyMs",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GraphNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1762,6 +1970,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GraphNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GraphNode.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1796,7 +2028,7 @@
     "MediaItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1805,11 +2037,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "downloadJobs",
-          "cardinality": "MANY",
-          "displayName": "downloadJobs",
-          "linkTypeRid": "ri.MediaItem.has-download-job.DownloadJob",
+          "apiName": "mediaItem",
+          "cardinality": "ONE",
+          "displayName": "mediaItem",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DownloadJob.download-job-for-media.MediaItem",
           "objectTypeApiName": "DownloadJob",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.recap-media-ops-to-repository-anchor.MediaItem",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.recap-media-ops-to-canonical-parent.MediaItem",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1827,6 +2078,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1887,6 +2150,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fileSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FileSizeBytes",
+            "rid": "ri.MediaItem.fileSizeBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1911,12 +2186,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mediaType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MediaType",
-            "rid": "ri.MediaItem.mediaType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaItem.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1929,6 +2204,18 @@
             },
             "displayName": "Platform",
             "rid": "ri.MediaItem.platform",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaItem.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1993,7 +2280,7 @@
     "OperatorSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2002,11 +2289,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "downloadJobs",
+          "apiName": "operatorSessions",
           "cardinality": "MANY",
-          "displayName": "downloadJobs",
-          "linkTypeRid": "ri.OperatorSession.initiated-by-session.DownloadJob",
-          "objectTypeApiName": "DownloadJob",
+          "displayName": "operatorSessions",
+          "linkTypeRid": "ri.OperatorSession.operator-session-executed-by.DeploymentRecord",
+          "objectTypeApiName": "DeploymentRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2014,7 +2301,7 @@
         "aliases": [],
         "apiName": "OperatorSession",
         "datasources": [],
-        "description": "A session record for an operator interacting with the Recap UI or API surface.",
+        "description": "An authenticated operator session granting access to the recap operator UI and action surface.",
         "displayName": "Operator Session",
         "icon": {
           "color": "#2D72D2",
@@ -2024,12 +2311,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capabilitiesUsed": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CapabilitiesUsed",
-            "rid": "ri.OperatorSession.capabilitiesUsed",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2084,6 +2371,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.OperatorSession.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2108,6 +2407,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.OperatorSession.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "operatorId": {
             "dataType": {
               "type": "string"
@@ -2120,36 +2443,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionEndedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SessionEndedAt",
-            "rid": "ri.OperatorSession.sessionEndedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sessionStartedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SessionStartedAt",
-            "rid": "ri.OperatorSession.sessionStartedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "uiType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "UiType",
-            "rid": "ri.OperatorSession.uiType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionToken": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionToken",
+            "rid": "ri.OperatorSession.sessionToken",
             "status": {
               "type": "active"
             },
@@ -2190,7 +2501,7 @@
     "SummarisationArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2199,12 +2510,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "producingNode",
-          "cardinality": "ONE",
-          "displayName": "producingNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GraphNode.produces-artefact.SummarisationArtifact",
-          "objectTypeApiName": "GraphNode",
+          "apiName": "summarisationArtifacts",
+          "cardinality": "MANY",
+          "displayName": "summarisationArtifacts",
+          "linkTypeRid": "ri.SummarisationArtifact.summarisation-for-download.DownloadJob",
+          "objectTypeApiName": "DownloadJob",
           "status": "ACTIVE"
         }
       ],
@@ -2212,8 +2522,8 @@
         "aliases": [],
         "apiName": "SummarisationArtifact",
         "datasources": [],
-        "description": "An output artefact produced by the summarise graph node, containing a text or structured summary of a media item.",
-        "displayName": "Summarisation Artefact",
+        "description": "An AI-generated summary produced by the LangGraph summarise graph for a downloaded media item.",
+        "displayName": "Summarisation Artifact",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -2222,6 +2532,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SummarisationArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "confidenceScore": {
             "dataType": {
               "type": "double"
@@ -2306,24 +2628,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReviewed": {
+          "isApproved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReviewed",
-            "rid": "ri.SummarisationArtifact.isReviewed",
+            "displayName": "IsApproved",
+            "rid": "ri.SummarisationArtifact.isApproved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelUsed": {
+          "modelVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModelUsed",
-            "rid": "ri.SummarisationArtifact.modelUsed",
+            "displayName": "ModelVersion",
+            "rid": "ri.SummarisationArtifact.modelVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SummarisationArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SummarisationArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2336,18 +2682,6 @@
             },
             "displayName": "SummaryText",
             "rid": "ri.SummarisationArtifact.summaryText",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tokenCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TokenCount",
-            "rid": "ri.SummarisationArtifact.tokenCount",
             "status": {
               "type": "active"
             },
@@ -2384,54 +2718,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "recapMediaOpsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "recapMediaOpsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.recap-media-ops-to-repository-anchor.MediaItem",
+          "objectTypeApiName": "MediaItem",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "recapMediaOpsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "recapMediaOpsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.recap-media-ops-to-canonical-parent.MediaItem",
+          "objectTypeApiName": "MediaItem",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiRecap",
-    "description": "Ontology for the Recap media download, listing, and summarisation service covering media items, download jobs, graph nodes, summarisation artefacts, and operator sessions.",
-    "displayName": "Recap Media Agent Ontology",
+    "description": "Governed ontology for the recap media-download, listing, and summarisation pipeline spanning LangGraph dispatch, operator sessions, and deployment records.",
+    "displayName": "Recap Media Operations Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-recap-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

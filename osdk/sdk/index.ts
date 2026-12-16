@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   DeploymentRecord,
   DownloadJob,
+  RepositoryAnchor,
   GraphNode,
   MediaItem,
+  SekaiShushuDomain,
   OperatorSession,
   SummarisationArtifact,
 } from './ontology/objects.js';
