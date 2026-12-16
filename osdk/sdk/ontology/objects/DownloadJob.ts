@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MediaItem } from './MediaItem.js';
+import type { SummarisationArtifact } from './SummarisationArtifact.js';
 import type { GraphNode } from './GraphNode.js';
-import type { OperatorSession } from './OperatorSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,14 +19,17 @@ import type {
 
 export namespace DownloadJob {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fileSizeBytes'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'outputPath'
+    | 'progressPercent'
+    | 'repositoryAnchorId'
     | 'retryCount'
     | 'startedAt'
     | 'status'
@@ -34,12 +37,18 @@ export namespace DownloadJob {
     | 'validationDigest';
 
   export interface Links {
-    readonly graphNodes: GraphNode.ObjectSet;
-    readonly initiatingSession: $SingleLinkAccessor<OperatorSession>;
-    readonly sourceMediaItem: $SingleLinkAccessor<MediaItem>;
+    readonly downloadJob: $SingleLinkAccessor<SummarisationArtifact>;
+    readonly downloadJobRef4: $SingleLinkAccessor<GraphNode>;
+    readonly downloadJobs: MediaItem.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace DownloadJob {
     /**
      *   property status: active
      *
-     *   display name: 'FileSizeBytes'
-     */
-    readonly fileSizeBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OutputPath'
      */
     readonly outputPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProgressPercent'
+     */
+    readonly progressPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +169,7 @@ export interface DownloadJob extends $ObjectTypeDefinition {
     strictProps: DownloadJob.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DownloadJob';
-    description: 'A job record tracking the lifecycle of a media download initiated via the Recap agent.';
+    description: 'A tracked download operation initiated by the LangGraph pipeline for a specific media item.';
     displayName: 'Download Job';
     icon: {
       type: 'blueprint';
@@ -157,20 +178,26 @@ export interface DownloadJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      graphNodes: $ObjectMetadata.Link<GraphNode, true>;
-      initiatingSession: $ObjectMetadata.Link<OperatorSession, false>;
-      sourceMediaItem: $ObjectMetadata.Link<MediaItem, false>;
+      downloadJob: $ObjectMetadata.Link<SummarisationArtifact, false>;
+      downloadJobRef4: $ObjectMetadata.Link<GraphNode, false>;
+      downloadJobs: $ObjectMetadata.Link<MediaItem, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,21 +231,33 @@ export interface DownloadJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FileSizeBytes'
-       */
-      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OutputPath'
        */
       outputPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProgressPercent'
+       */
+      progressPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

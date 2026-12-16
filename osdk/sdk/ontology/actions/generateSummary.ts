@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateSummary {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     confidenceScore: {
       displayName: 'ConfidenceScore';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -53,16 +59,28 @@ export namespace generateSummary {
       nullable: false;
       type: 'string';
     };
-    isReviewed: {
-      displayName: 'IsReviewed';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    modelUsed: {
-      displayName: 'ModelUsed';
+    modelVersion: {
+      displayName: 'ModelVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     summaryText: {
@@ -70,12 +88,6 @@ export namespace generateSummary {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    tokenCount: {
-      displayName: 'TokenCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +104,12 @@ export namespace generateSummary {
   };
 
   /**
-   * Triggers the summarise graph node to produce a new summarisation artefact for a media item.
+   * Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.
    */
   export interface Params {
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +123,15 @@ export namespace generateSummary {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReviewed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly modelUsed: ActionParam.PrimitiveType<'string'>;
+    readonly modelVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly summaryText: ActionParam.PrimitiveType<'string'>;
-
-    readonly tokenCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace generateSummary {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the summarise graph node to produce a new summarisation artefact for a media item.
+     * Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateSummary.Params,
@@ -140,30 +156,32 @@ export namespace generateSummary {
 }
 
 /**
- * Triggers the summarise graph node to produce a new summarisation artefact for a media item.
+ * Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReviewed]
- * @param {ActionParam.PrimitiveType<"string">} modelUsed
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} modelVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} summaryText
- * @param {ActionParam.PrimitiveType<"integer">} tokenCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateSummary extends ActionDefinition<generateSummary.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateSummary';
-    description: 'Triggers the summarise graph node to produce a new summarisation artefact for a media item.';
+    description: 'Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.';
     displayName: 'Generate Summary';
     modifiedEntities: {
       SummarisationArtifact: {

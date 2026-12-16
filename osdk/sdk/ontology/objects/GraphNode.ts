@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DownloadJob } from './DownloadJob.js';
-import type { SummarisationArtifact } from './SummarisationArtifact.js';
 import type { DeploymentRecord } from './DeploymentRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,7 +18,7 @@ import type {
 
 export namespace GraphNode {
   export type PropertyKeys =
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -30,22 +29,23 @@ export namespace GraphNode {
     | 'isActive'
     | 'lastExecutedAt'
     | 'nodeName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deploymentRecords: DeploymentRecord.ObjectSet;
-    readonly executingJob: $SingleLinkAccessor<DownloadJob>;
-    readonly summarisationArtifacts: SummarisationArtifact.ObjectSet;
+    readonly graphNode: $SingleLinkAccessor<DeploymentRecord>;
+    readonly graphNodes: DownloadJob.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +109,18 @@ export namespace GraphNode {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -148,7 +160,7 @@ export interface GraphNode extends $ObjectTypeDefinition {
     strictProps: GraphNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GraphNode';
-    description: 'A node in the LangGraph execution graph representing a discrete processing step (download, list, summarize, health, get-info).';
+    description: 'A node in the LangGraph execution graph representing a discrete processing step (download, list, health, summarize).';
     displayName: 'Graph Node';
     icon: {
       type: 'blueprint';
@@ -157,15 +169,14 @@ export interface GraphNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deploymentRecords: $ObjectMetadata.Link<DeploymentRecord, true>;
-      executingJob: $ObjectMetadata.Link<DownloadJob, false>;
-      summarisationArtifacts: $ObjectMetadata.Link<SummarisationArtifact, true>;
+      graphNode: $ObjectMetadata.Link<DeploymentRecord, false>;
+      graphNodes: $ObjectMetadata.Link<DownloadJob, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +185,9 @@ export interface GraphNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +248,18 @@ export interface GraphNode extends $ObjectTypeDefinition {
        *   display name: 'NodeName'
        */
       nodeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

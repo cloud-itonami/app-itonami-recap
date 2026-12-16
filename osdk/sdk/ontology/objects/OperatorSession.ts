@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DownloadJob } from './DownloadJob.js';
+import type { DeploymentRecord } from './DeploymentRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +17,33 @@ import type {
 
 export namespace OperatorSession {
   export type PropertyKeys =
-    | 'capabilitiesUsed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
+    | 'openedAt'
     | 'operatorId'
-    | 'sessionEndedAt'
-    | 'sessionStartedAt'
-    | 'uiType'
+    | 'repositoryAnchorId'
+    | 'sessionToken'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly downloadJobs: DownloadJob.ObjectSet;
+    readonly operatorSessions: DeploymentRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapabilitiesUsed'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capabilitiesUsed: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +71,12 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -81,27 +89,33 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OpenedAt'
+     */
+    readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OperatorId'
      */
     readonly operatorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionEndedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sessionEndedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionStartedAt'
+     *   display name: 'SessionToken'
      */
-    readonly sessionStartedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UiType'
-     */
-    readonly uiType: $PropType['string'] | undefined;
+    readonly sessionToken: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     strictProps: OperatorSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorSession';
-    description: 'A session record for an operator interacting with the Recap UI or API surface.';
+    description: 'An authenticated operator session granting access to the recap operator UI and action surface.';
     displayName: 'Operator Session';
     icon: {
       type: 'blueprint';
@@ -153,13 +167,13 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      downloadJobs: $ObjectMetadata.Link<DownloadJob, true>;
+      operatorSessions: $ObjectMetadata.Link<DeploymentRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +182,9 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapabilitiesUsed'
+       *   display name: 'CanonicalTargetId'
        */
-      capabilitiesUsed: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +212,12 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +230,33 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OpenedAt'
+       */
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OperatorId'
        */
       operatorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionEndedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      sessionEndedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionStartedAt'
+       *   display name: 'SessionToken'
        */
-      sessionStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UiType'
-       */
-      uiType: $PropertyDef<'string', 'nullable', 'single'>;
+      sessionToken: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

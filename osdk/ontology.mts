@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-recap under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -91,15 +135,18 @@ export const objMediaItem = defineObject({
   properties: {
     entityId: str(),
     sourceUrl: str(),
-    platform: str(),
     title: str(),
     durationSeconds: int(),
-    mediaType: str(),
+    fileSizeBytes: int(),
+    platform: str(),
     isAvailable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,47 +156,25 @@ export const objDownloadJob = defineObject({
   apiName: "DownloadJob",
   displayName: "Download Job",
   pluralDisplayName: "Download Jobs",
-  description: "A job record tracking the lifecycle of a media download initiated via the Recap agent.",
+  description: "A tracked download operation initiated by the LangGraph pipeline for a specific media item.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     status: str(),
+    progressPercent: dbl(),
     outputPath: str(),
-    fileSizeBytes: int(),
     startedAt: ts(),
     completedAt: ts(),
     retryCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGraphNode = defineObject({
-  apiName: "GraphNode",
-  displayName: "Graph Node",
-  pluralDisplayName: "Graph Nodes",
-  description: "A node in the LangGraph execution graph representing a discrete processing step (download, list, summarize, health, get-info).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nodeName: str(),
-    graphName: str(),
-    executionCount: int(),
-    avgLatencyMs: dbl(),
-    lastExecutedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,24 +182,26 @@ export const objGraphNode = defineObject({
 
 export const objSummarisationArtifact = defineObject({
   apiName: "SummarisationArtifact",
-  displayName: "Summarisation Artefact",
-  pluralDisplayName: "Summarisation Artefacts",
-  description: "An output artefact produced by the summarise graph node, containing a text or structured summary of a media item.",
+  displayName: "Summarisation Artifact",
+  pluralDisplayName: "Summarisation Artifacts",
+  description: "An AI-generated summary produced by the LangGraph summarise graph for a downloaded media item.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     summaryText: str(),
-    modelUsed: str(),
-    tokenCount: int(),
-    generatedAt: ts(),
+    modelVersion: str(),
     confidenceScore: dbl(),
-    isReviewed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    generatedAt: ts(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,22 +211,24 @@ export const objOperatorSession = defineObject({
   apiName: "OperatorSession",
   displayName: "Operator Session",
   pluralDisplayName: "Operator Sessions",
-  description: "A session record for an operator interacting with the Recap UI or API surface.",
+  description: "An authenticated operator session granting access to the recap operator UI and action surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     operatorId: str(),
-    uiType: str(),
-    sessionStartedAt: ts(),
-    sessionEndedAt: ts(),
+    sessionToken: str(),
+    openedAt: ts(),
+    expiresAt: ts(),
     isActive: bool(),
-    capabilitiesUsed: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,31 +238,61 @@ export const objDeploymentRecord = defineObject({
   apiName: "DeploymentRecord",
   displayName: "Deployment Record",
   pluralDisplayName: "Deployment Records",
-  description: "A record of a deployment to the Cloudflare Workers runtime, tracking configuration and release state.",
+  description: "A record of a deployment event for the recap service, tracking version, environment, and health.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workerName: str(),
-    nanoid: str(),
-    compatibilityDate: str(),
+    version: str(),
+    environment: str(),
     deployedAt: ts(),
-    isProduction: bool(),
-    assetCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isHealthy: bool(),
+    nanoid: str(),
+    appCapabilities: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHasDownloadJob = defineLink({
-  apiName: "hasDownloadJob",
+export const objGraphNode = defineObject({
+  apiName: "GraphNode",
+  displayName: "Graph Node",
+  pluralDisplayName: "Graph Nodes",
+  description: "A node in the LangGraph execution graph representing a discrete processing step (download, list, health, summarize).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeName: str(),
+    graphName: str(),
+    executionCount: int(),
+    lastExecutedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkDownloadJobForMedia = defineLink({
+  apiName: "downloadJobForMedia",
   one: {
-    object: objMediaItem,
+    object: objDownloadJob,
     metadata: {
       apiName: "downloadJobs",
       displayName: "downloadJobs",
@@ -242,44 +301,21 @@ export const linkHasDownloadJob = defineLink({
     },
   },
   toMany: {
-    object: objDownloadJob,
+    object: objMediaItem,
     metadata: {
-      apiName: "sourceMediaItem",
-      displayName: "sourceMediaItem",
-      pluralDisplayName: "sourceMediaItem",
+      apiName: "mediaItem",
+      displayName: "mediaItem",
+      pluralDisplayName: "mediaItem",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkExecutedByNode = defineLink({
-  apiName: "executedByNode",
+export const linkSummarisationForDownload = defineLink({
+  apiName: "summarisationForDownload",
   one: {
-    object: objDownloadJob,
-    metadata: {
-      apiName: "graphNodes",
-      displayName: "graphNodes",
-      pluralDisplayName: "graphNodes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGraphNode,
-    metadata: {
-      apiName: "executingJob",
-      displayName: "executingJob",
-      pluralDisplayName: "executingJob",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProducesArtefact = defineLink({
-  apiName: "producesArtefact",
-  one: {
-    object: objGraphNode,
+    object: objSummarisationArtifact,
     metadata: {
       apiName: "summarisationArtifacts",
       displayName: "summarisationArtifacts",
@@ -288,44 +324,67 @@ export const linkProducesArtefact = defineLink({
     },
   },
   toMany: {
-    object: objSummarisationArtifact,
+    object: objDownloadJob,
     metadata: {
-      apiName: "producingNode",
-      displayName: "producingNode",
-      pluralDisplayName: "producingNode",
+      apiName: "downloadJob",
+      displayName: "downloadJob",
+      pluralDisplayName: "downloadJob",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkInitiatedBySession = defineLink({
-  apiName: "initiatedBySession",
+export const linkOperatorSessionExecutedBy = defineLink({
+  apiName: "operatorSessionExecutedBy",
   one: {
     object: objOperatorSession,
     metadata: {
-      apiName: "downloadJobs",
-      displayName: "downloadJobs",
-      pluralDisplayName: "downloadJobs",
+      apiName: "operatorSessions",
+      displayName: "operatorSessions",
+      pluralDisplayName: "operatorSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeploymentRecord,
+    metadata: {
+      apiName: "deploymentRecord",
+      displayName: "deploymentRecord",
+      pluralDisplayName: "deploymentRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGraphNodeInvokesDownload = defineLink({
+  apiName: "graphNodeInvokesDownload",
+  one: {
+    object: objGraphNode,
+    metadata: {
+      apiName: "graphNodes",
+      displayName: "graphNodes",
+      pluralDisplayName: "graphNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDownloadJob,
     metadata: {
-      apiName: "initiatingSession",
-      displayName: "initiatingSession",
-      pluralDisplayName: "initiatingSession",
+      apiName: "downloadJobRef4",
+      displayName: "downloadJobRef4",
+      pluralDisplayName: "downloadJobRef4",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDeployedToRecord = defineLink({
-  apiName: "deployedToRecord",
+export const linkDeploymentContainsGraphNode = defineLink({
+  apiName: "deploymentContainsGraphNode",
   one: {
-    object: objGraphNode,
+    object: objDeploymentRecord,
     metadata: {
       apiName: "deploymentRecords",
       displayName: "deploymentRecords",
@@ -334,28 +393,74 @@ export const linkDeployedToRecord = defineLink({
     },
   },
   toMany: {
-    object: objDeploymentRecord,
+    object: objGraphNode,
     metadata: {
-      apiName: "deployedNode",
-      displayName: "deployedNode",
-      pluralDisplayName: "deployedNode",
+      apiName: "graphNode",
+      displayName: "graphNode",
+      pluralDisplayName: "graphNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "recapMediaOpsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "recapMediaOpsGovernedRecords",
+      displayName: "recapMediaOpsGovernedRecords",
+      pluralDisplayName: "recapMediaOpsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaItem,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "recapMediaOpsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "recapMediaOpsDomainItems",
+      displayName: "recapMediaOpsDomainItems",
+      pluralDisplayName: "recapMediaOpsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaItem,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionInitiateDownload = defineCreateObjectAction({
   objectType: objDownloadJob,
   apiName: "initiate-download",
   displayName: "Initiate Download",
-  description: "Creates a new download job for a given media item, setting status to pending and recording the start time.",
+  description: "Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     status: reqStr(),
+    progressPercent: reqDbl(),
     outputPath: reqStr(),
-    fileSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -368,13 +473,13 @@ export const actionMarkJobComplete = defineCreateObjectAction({
   objectType: objDownloadJob,
   apiName: "mark-job-complete",
   displayName: "Mark Job Complete",
-  description: "Transitions a download job from running to completed, recording the completion timestamp and output path.",
+  description: "Marks a running download job as complete, recording the output path and completion timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     status: reqStr(),
+    progressPercent: reqDbl(),
     outputPath: reqStr(),
-    fileSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,13 +492,13 @@ export const actionGenerateSummary = defineCreateObjectAction({
   objectType: objSummarisationArtifact,
   apiName: "generate-summary",
   displayName: "Generate Summary",
-  description: "Triggers the summarise graph node to produce a new summarisation artefact for a media item.",
+  description: "Triggers the LangGraph summarise graph to produce an AI-generated summary for a completed download job.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     summaryText: reqStr(),
-    modelUsed: reqStr(),
-    tokenCount: reqInt(),
+    modelVersion: reqStr(),
+    confidenceScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +511,13 @@ export const actionOpenOperatorSession = defineCreateObjectAction({
   objectType: objOperatorSession,
   apiName: "open-operator-session",
   displayName: "Open Operator Session",
-  description: "Opens a new operator session, recording the start time and capabilities available to the operator.",
+  description: "Opens a new authenticated operator session with a defined execution mode and expiry window.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     operatorId: reqStr(),
-    uiType: reqStr(),
-    sessionStartedAt: reqTs(),
+    sessionToken: reqStr(),
+    openedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +530,13 @@ export const actionRegisterDeployment = defineCreateObjectAction({
   objectType: objDeploymentRecord,
   apiName: "register-deployment",
   displayName: "Register Deployment",
-  description: "Registers a new deployment record for the Recap worker, capturing configuration and asset metadata.",
+  description: "Registers a new deployment event with version, environment, and initial health check status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workerName: reqStr(),
-    nanoid: reqStr(),
-    compatibilityDate: reqStr(),
+    version: reqStr(),
+    environment: reqStr(),
+    deployedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -444,13 +549,13 @@ export const actionCheckMediaAvailability = defineCreateObjectAction({
   objectType: objMediaItem,
   apiName: "check-media-availability",
   displayName: "Check Media Availability",
-  description: "Updates a media item's availability status and last-checked timestamp by probing the source platform.",
+  description: "Probes the source URL for a media item and updates the isAvailable flag and lastCheckedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     sourceUrl: reqStr(),
-    platform: reqStr(),
     title: reqStr(),
+    durationSeconds: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateDownload {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -41,22 +47,34 @@ export namespace initiateDownload {
       nullable: false;
       type: 'string';
     };
-    fileSizeBytes: {
-      displayName: 'FileSizeBytes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     outputPath: {
       displayName: 'OutputPath';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    progressPercent: {
+      displayName: 'ProgressPercent';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     retryCount: {
@@ -92,9 +110,11 @@ export namespace initiateDownload {
   };
 
   /**
-   * Creates a new download job for a given media item, setting status to pending and recording the start time.
+   * Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -105,11 +125,15 @@ export namespace initiateDownload {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly outputPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly progressPercent: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
 
@@ -125,7 +149,7 @@ export namespace initiateDownload {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new download job for a given media item, setting status to pending and recording the start time.
+     * Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateDownload.Params,
@@ -140,20 +164,23 @@ export namespace initiateDownload {
 }
 
 /**
- * Creates a new download job for a given media item, setting status to pending and recording the start time.
+ * Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} outputPath
+ * @param {ActionParam.PrimitiveType<"double">} progressPercent
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
  * @param {ActionParam.PrimitiveType<"string">} status
@@ -163,7 +190,7 @@ export namespace initiateDownload {
 export interface initiateDownload extends ActionDefinition<initiateDownload.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateDownload';
-    description: 'Creates a new download job for a given media item, setting status to pending and recording the start time.';
+    description: 'Creates a new download job for a specified media item, validating egress permissions and source availability before queuing.';
     displayName: 'Initiate Download';
     modifiedEntities: {
       DownloadJob: {

@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace openOperatorSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capabilitiesUsed: {
-      displayName: 'CapabilitiesUsed';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,6 +41,12 @@ export namespace openOperatorSession {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,26 +59,32 @@ export namespace openOperatorSession {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     operatorId: {
       displayName: 'OperatorId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sessionEndedAt: {
-      displayName: 'SessionEndedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    sessionStartedAt: {
-      displayName: 'SessionStartedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    uiType: {
-      displayName: 'UiType';
+    sessionToken: {
+      displayName: 'SessionToken';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,10 @@ export namespace openOperatorSession {
   };
 
   /**
-   * Opens a new operator session, recording the start time and capabilities available to the operator.
+   * Opens a new authenticated operator session with a defined execution mode and expiry window.
    */
   export interface Params {
-    readonly capabilitiesUsed?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +117,21 @@ export namespace openOperatorSession {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly operatorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly sessionEndedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionStartedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly uiType: ActionParam.PrimitiveType<'string'>;
+    readonly sessionToken: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace openOperatorSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Opens a new operator session, recording the start time and capabilities available to the operator.
+     * Opens a new authenticated operator session with a defined execution mode and expiry window.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: openOperatorSession.Params,
@@ -140,30 +156,32 @@ export namespace openOperatorSession {
 }
 
 /**
- * Opens a new operator session, recording the start time and capabilities available to the operator.
+ * Opens a new authenticated operator session with a defined execution mode and expiry window.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [capabilitiesUsed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} openedAt
  * @param {ActionParam.PrimitiveType<"string">} operatorId
- * @param {ActionParam.PrimitiveType<"timestamp">} [sessionEndedAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} sessionStartedAt
- * @param {ActionParam.PrimitiveType<"string">} uiType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sessionToken
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface openOperatorSession extends ActionDefinition<openOperatorSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'openOperatorSession';
-    description: 'Opens a new operator session, recording the start time and capabilities available to the operator.';
+    description: 'Opens a new authenticated operator session with a defined execution mode and expiry window.';
     displayName: 'Open Operator Session';
     modifiedEntities: {
       OperatorSession: {
